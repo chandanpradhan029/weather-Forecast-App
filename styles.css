@@ -1,0 +1,313 @@
+
+:root {
+    --font-display: 'Bebas Neue', cursive;
+    --font-body: 'Outfit', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-body);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+
+.font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.05em;
+}
+
+.font-body {
+    font-family: var(--font-body);
+}
+
+/* Weather Background Themes */
+body.clear-day {
+    background: linear-gradient(135deg, #FDB99B 0%, #F6D365 50%, #87CEEB 100%);
+}
+
+body.clear-night {
+    background: linear-gradient(135deg, #0F2027 0%, #203A43 50%, #2C5364 100%);
+}
+
+body.clouds {
+    background: linear-gradient(135deg, #757F9A 0%, #D7DDE8 100%);
+}
+
+body.rain {
+    background: linear-gradient(135deg, #525252 0%, #3d72b4 50%, #2e5266 100%);
+    position: relative;
+}
+
+body.rain::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(transparent, rgba(255, 255, 255, 0.1));
+    pointer-events: none;
+    z-index: 1;
+}
+
+body.thunderstorm {
+    background: linear-gradient(135deg, #232526 0%, #414345 100%);
+}
+
+body.snow {
+    background: linear-gradient(135deg, #E6DADA 0%, #274046 100%);
+}
+
+body.mist {
+    background: linear-gradient(135deg, #606c88 0%, #3f4c6b 100%);
+}
+
+/* Rain Animation */
+@keyframes rain {
+    0% {
+        background-position: 0% 0%;
+    }
+    100% {
+        background-position: 20% 100%;
+    }
+}
+
+body.rain #weather-overlay {
+    background-image: 
+        linear-gradient(transparent 50%, rgba(255, 255, 255, 0.03) 50%),
+        linear-gradient(90deg, transparent 50%, rgba(255, 255, 255, 0.03) 50%);
+    background-size: 3px 3px;
+    animation: rain 0.3s linear infinite;
+    opacity: 1;
+}
+
+/* Snow Animation */
+@keyframes snowfall {
+    0% {
+        background-position: 0px 0px, 0px 0px, 0px 0px;
+    }
+    100% {
+        background-position: 500px 1000px, 400px 400px, 300px 300px;
+    }
+}
+
+body.snow #weather-overlay {
+    background-image: 
+        radial-gradient(circle, white 1px, transparent 1px),
+        radial-gradient(circle, white 1px, transparent 1px),
+        radial-gradient(circle, white 2px, transparent 2px);
+    background-size: 100px 100px, 150px 150px, 200px 200px;
+    background-position: 0 0, 40px 60px, 80px 120px;
+    animation: snowfall 10s linear infinite;
+    opacity: 0.6;
+}
+
+/* Thunderstorm Animation */
+@keyframes lightning {
+    0%, 10%, 20%, 100% {
+        opacity: 0;
+    }
+    5%, 15% {
+        opacity: 0.3;
+    }
+}
+
+body.thunderstorm #weather-overlay {
+    background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    animation: lightning 5s infinite;
+}
+
+/* Card Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#current-weather {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+#forecast-section {
+    animation: fadeInUp 0.8s ease-out;
+}
+
+.forecast-card {
+    animation: fadeInUp 0.6s ease-out;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.forecast-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* Stagger animation for forecast cards */
+.forecast-card:nth-child(1) { animation-delay: 0.1s; }
+.forecast-card:nth-child(2) { animation-delay: 0.2s; }
+.forecast-card:nth-child(3) { animation-delay: 0.3s; }
+.forecast-card:nth-child(4) { animation-delay: 0.4s; }
+.forecast-card:nth-child(5) { animation-delay: 0.5s; }
+
+/* Recent searches item animation */
+.recent-search-item {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    animation: fadeInUp 0.3s ease-out;
+}
+
+.recent-search-item:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    transform: translateX(5px);
+}
+
+/* Smooth transitions */
+.transition-all {
+    transition: all 0.3s ease;
+}
+
+/* Input focus glow effect */
+#city-input:focus {
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+}
+
+/* Button hover effects */
+button {
+    position: relative;
+    overflow: hidden;
+}
+
+button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+button:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+/* Loading animation enhancement */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+#loading-spinner {
+    animation: fadeInUp 0.4s ease-out;
+}
+
+/* Error message animation */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+#error-message {
+    animation: shake 0.5s ease-out, fadeInUp 0.4s ease-out;
+}
+
+/* Responsive Design Enhancements */
+@media (max-width: 768px) {
+    .font-display {
+        letter-spacing: 0.03em;
+    }
+    
+    #temperature {
+        font-size: 4rem;
+    }
+    
+    header h1 {
+        font-size: 2.5rem;
+    }
+    
+    .container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+}
+
+/* iPhone SE specific adjustments */
+@media (max-width: 375px) {
+    #temperature {
+        font-size: 3.5rem;
+    }
+    
+    .text-4xl {
+        font-size: 2rem;
+    }
+    
+    header h1 {
+        font-size: 2rem;
+    }
+    
+    #current-weather .grid.md\\:grid-cols-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* iPad Mini adjustments */
+@media (min-width: 768px) and (max-width: 820px) {
+    #forecast-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Touch interactions for mobile */
+@media (hover: none) and (pointer: coarse) {
+    button, .recent-search-item {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    .forecast-card:active {
+        transform: scale(0.98);
+    }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* Glass morphism enhancement */
+.backdrop-blur-md, .backdrop-blur-lg, .backdrop-blur-sm {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}

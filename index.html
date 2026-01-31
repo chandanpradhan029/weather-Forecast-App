@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Forecast</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="min-h-screen transition-all duration-1000 ease-in-out">
+    
+    <div id="weather-overlay" class="fixed inset-0 pointer-events-none transition-opacity duration-1000"></div>
+    
+    <div class="relative z-10">
+        
+        <header class="backdrop-blur-md bg-white/10 border-b border-white/20 sticky top-0 z-50">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-4xl md:text-5xl font-display tracking-wider text-white drop-shadow-lg">
+                        Weather Forecast
+                    </h1>
+                    <div class="flex gap-4 items-center">
+                        <button id="current-location-btn" 
+                                class="px-4 py-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-lg text-white font-medium transition-all duration-300 flex items-center gap-2 border border-white/30">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span class="hidden sm:inline">Current Location</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 py-8 max-w-7xl">
+            <!-- Search Section -->
+            <section class="mb-8">
+                <div class="max-w-2xl mx-auto">
+                    <div class="relative">
+                        <input type="text" 
+                               id="city-input" 
+                               placeholder="Search for a city..."
+                               aria-label="Search for a city"
+                               class="w-full px-6 py-4 bg-white/20 backdrop-blur-md border-2 border-white/30 rounded-2xl text-white placeholder-white/60 focus:outline-none focus:border-white/60 transition-all duration-300 text-lg font-body">
+                        <button id="search-btn" 
+                                aria-label="Search weather"
+                                class="absolute right-2 top-1/2 -translate-y-1/2 px-6 py-2 bg-white/90 hover:bg-white text-gray-800 rounded-xl font-semibold transition-all duration-300">
+                            Search
+                        </button>
+                    </div>
+                    
+                    <!-- Recent Searches Dropdown -->
+                    <div id="recent-searches" class="mt-3 hidden">
+                        <div class="bg-white/20 backdrop-blur-md border border-white/30 rounded-xl p-3">
+                            <div class="flex items-center justify-between mb-2 px-2">
+                                <p class="text-white/80 text-sm font-medium">Recent Searches</p>
+                                <button id="clear-searches" class="text-white/60 hover:text-white text-xs transition-colors">
+                                    Clear All
+                                </button>
+                            </div>
+                            <div id="recent-searches-list" class="space-y-1"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Error Message -->
+            <div id="error-message" class="hidden max-w-2xl mx-auto mb-6">
+                <div class="bg-red-500/20 backdrop-blur-md border-2 border-red-500/50 rounded-2xl p-4 flex items-start gap-3">
+                    <svg class="w-6 h-6 text-red-200 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <div>
+                        <h3 class="text-white font-semibold text-lg">Error</h3>
+                        <p id="error-text" class="text-white/90 mt-1"></p>
+                    </div>
+                    <button id="close-error" class="ml-auto text-white/80 hover:text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="loading-spinner" class="hidden text-center py-20">
+                <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-white"></div>
+                <p class="text-white text-xl mt-4 font-body">Loading weather data...</p>
+            </div>
+
+            <!-- Current Weather Section -->
+            <section id="current-weather" class="hidden mb-8">
+                <div class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-3xl p-8 shadow-2xl">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <!-- Left Column -->
+                        <div>
+                            <div class="flex items-start justify-between mb-4">
+                                <div>
+                                    <h2 id="city-name" class="text-4xl md:text-5xl font-display text-white mb-2">CITY</h2>
+                                    <p id="current-date" class="text-white/80 text-lg font-body"></p>
+                                </div>
+                                <img id="weather-icon" src="" alt="Weather" class="w-24 h-24 drop-shadow-lg">
+                            </div>
+                            
+                            <div class="flex items-baseline gap-2 mb-4">
+                                <span id="temperature" class="text-7xl md:text-8xl font-display text-white">--</span>
+                                <div class="flex gap-2 items-start">
+                                    <button id="temp-unit-toggle" class="text-3xl text-white/80 hover:text-white transition-colors duration-300 font-display">
+                                        °C
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <p id="weather-description" class="text-2xl text-white/90 capitalize font-body mb-6">--</p>
+                            
+                            <!-- Temperature Alert -->
+                            <div id="temp-alert" class="hidden bg-orange-500/20 backdrop-blur-sm border-2 border-orange-500/50 rounded-xl p-4 mb-4">
+                                <div class="flex items-center gap-3">
+                                    <svg class="w-6 h-6 text-orange-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                    </svg>
+                                    <p id="temp-alert-text" class="text-white font-medium"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column - Weather Details -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/20">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <svg class="w-8 h-8 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                                    </svg>
+                                    <span class="text-white/70 font-medium font-body">Humidity</span>
+                                </div>
+                                <p id="humidity" class="text-3xl font-display text-white">--</p>
+                            </div>
+
+                            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/20">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <svg class="w-8 h-8 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                    </svg>
+                                    <span class="text-white/70 font-medium font-body">Wind Speed</span>
+                                </div>
+                                <p id="wind-speed" class="text-3xl font-display text-white">--</p>
+                            </div>
+
+                            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/20">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <svg class="w-8 h-8 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                                    </svg>
+                                    <span class="text-white/70 font-medium font-body">Pressure</span>
+                                </div>
+                                <p id="pressure" class="text-3xl font-display text-white">--</p>
+                            </div>
+
+                            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/20">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <svg class="w-8 h-8 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                    <span class="text-white/70 font-medium font-body">Visibility</span>
+                                </div>
+                                <p id="visibility" class="text-3xl font-display text-white">--</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5-Day Forecast Section -->
+            <section id="forecast-section" class="hidden">
+                <h2 class="text-3xl md:text-4xl font-display text-white mb-6 tracking-wider">5-DAY FORECAST</h2>
+                <div id="forecast-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                    <!-- Forecast cards will be inserted here -->
+                </div>
+            </section>
+        </main>
+
+       
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
